@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="local-session" content="__LOCAL_KEY__"><title>会话记录台 · 仅本机</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="data:,">
+<script defer src="engine.js"></script><script defer src="app.js"></script></head>
+<body>
+<header><div class="wrap bar"><div class="brand"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#007863"/><path d="M10 18v-6h6m8 0h6v6M10 22v6h6m8 0h6v-6M15 18h10m-10 4h7" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>会话记录台</div>
+<div class="indicator"><span id="ocr" class="badge">正在检查本机 OCR</span><span>仅本机处理</span></div></div></header>
+<main class="wrap">
+<div class="top"><div><h1>微信窗口采集测试</h1><p>仅用于你有权处理的会话。可见文字识别只覆盖选区，无法读出隐藏消息或自动回复。</p></div>
+<div class="tools"><button id="backup">选择自动存档</button><button id="json" disabled>导出 JSON</button><button class="primary" id="csv" disabled>导出 CSV</button></div></div>
+<div id="notice" role="status" hidden></div>
+<div class="stats">
+<div><span>窗口采集时长</span><strong id="elapsed">00:00:00</strong></div>
+<div><span>成功识别帧</span><strong id="frames">0</strong></div>
+<div><span>已记录行</span><strong id="lines">0</strong></div>
+<div><span>折叠重叠行</span><strong id="folded">0</strong></div>
+<div><span>采集异常</span><strong id="breaks">0</strong></div>
+</div>
+<div class="grid"><section class="panel left">
+<div class="line"><h2>输入来源</h2><span class="badge" id="status" role="status">未开始</span></div>
+<div class="tabs"><button data-view="live" aria-pressed="true">窗口识别</button><button data-view="paste" aria-pressed="false">粘贴 / 导入</button><button data-view="sample" aria-pressed="false">样例演练</button></div>
+<div id="live" class="view">
+<div id="prompt"><div class="picture"><svg viewBox="0 0 180 106" width="165" aria-hidden="true"><rect x="10" y="10" width="160" height="88" rx="10" fill="#fff" stroke="#a5cec5"/><path d="M11 29h158" stroke="#c2dfda"/><circle cx="22" cy="20" r="3" fill="#00876d"/><circle cx="32" cy="20" r="3" fill="#98c5b9"/><circle cx="42" cy="20" r="3" fill="#c7e3dd"/><rect x="46" y="40" width="64" height="14" rx="5" fill="#d0e4df"/><rect x="86" y="60" width="47" height="14" rx="5" fill="#00876d"/><path d="M24 47v-9h9m113 0h9v9M24 77v9h9m113 0h9v-9" fill="none" stroke="#128675" stroke-width="2.5"/></svg>
+<h3>选择一个独立的聊天窗口</h3><p>只允许共享单个窗口，随后手动框选消息区域。</p>
+<button class="primary" id="share" disabled>选择微信窗口</button></div>
+<ol><li>在电脑微信中单独打开一个测试会话，保持可见。</li><li>在浏览器弹窗中选择该窗口，避开联系人列表和输入框。</li><li>确认选区后开始，每 3 秒取样，最长 24 小时。</li></ol></div>
+<div id="capture" hidden>
+<div id="screen"><video id="source" autoplay playsinline muted></video><div id="region"></div></div>
+<p>拖动框选文字区域，或调整下方的百分比。</p>
+<div class="fields">
+<label>左边距 %<input id="left" type="number" min="0" max="95" value="3"></label>
+<label>顶部 %<input id="upper" type="number" min="0" max="95" value="14"></label>
+<label>宽度 %<input id="width" type="number" min="5" max="100" value="94"></label>
+<label>高度 %<input id="height" type="number" min="5" max="100" value="60"></label>
+</div>
+<label class="confirm"><input id="consent" type="checkbox">我确认这是获准测试的单个会话，仅记录框内文字。</label>
+<div class="tools"><button class="primary" id="run" disabled>开始记录</button><button id="stop">停止共享</button></div>
+</div></div>
+<div id="paste" class="view" hidden>
+<label for="text">粘贴已复制的会话文字，每个非空行保留一条</label>
+<textarea id="text" rows="8" maxlength="120000" placeholder="可以保留原文的时间和发言人。网页不会主动读取剪贴板。"></textarea>
+<div class="tools"><button id="saveText" class="primary">加入记录</button><button id="fileBtn">选 TXT / PNG / JPG</button></div>
+<input type="file" id="pick" accept="text/plain,.txt,image/png,image/jpeg" hidden>
+<p>选择 UTF-8 文本或已裁好的聊天截图。图片交给本机 OCR 处理，建议先隐藏无关信息。微信备份包无法直接导入。</p>
+</div>
+<div id="sample" class="view" hidden>
+<h3>用三帧虚构对话试跑</h3>
+<p>在画布上生成三张汽修咨询样例图片，交给本机中文 OCR。画面之间有重叠，每条结果标为样例。</p>
+<canvas id="example" width="920" height="354" aria-label="虚构对话测试图片"></canvas>
+<button id="demo" class="primary" disabled>运行本机识别演练</button></div>
+<footer id="privacy">默认仅在当前页面保留文字，刷新将丢失记录。存档和导出含明文，请妥善保管。</footer></section>
+<section class="panel right"><div class="line"><h2>记录明细</h2><span id="mini">按采集时间排列</span></div>
+<div class="search"><input id="search" type="search" placeholder="查找内容或来源" aria-label="查找记录"><select id="filter" aria-label="筛选记录"><option value="">全部来源</option><option>窗口</option><option>粘贴</option><option>文本</option><option>截图</option><option>样例</option><option>事件</option></select></div>
+<div class="records" id="list" tabindex="0" aria-label="文字记录"></div>
+<div class="line bottom"><small id="count">共 0 条</small><button id="more" disabled>查看更早</button><button id="clear" disabled>清空本页</button></div>
+</section></div>
+<details id="reconcile"><summary>按测试编号查漏</summary>
+<p>让对端只在测试私聊发 T001、T002 等，填入实际连续发送的末号。只检查窗口、截图、文本、粘贴的独立标记行，忽略样例和系统事件。缺号需要和发送端核实。</p>
+<div class="tools"><label>末号 <input id="lastNumber" type="number" min="1" max="999" value="24"></label>
+<button id="recheck">核对 T001 起的编号</button></div>
+<p id="report" role="status"></p></details>
+<details><summary>怎样判断是否真的连续记录了 24 小时？</summary>
+<p>识别帧数只代表本机完成了多少次画面识别。窗口最小化、锁屏、休眠、标签页被暂停、共享停止、消息滚出画面都可能造成缺失。页面会记录取样间隔异常和识别失败，但静止画面无法区分没有消息和画面冻结。刷新后需重新选择共享。</p>
+<p>用另一端发送有序标记，例如 T001、T002。对照发送端逐条核验。左右位置由画面估计，不证明发言人身份。换行、部分遮挡、OCR 错字都可能影响重叠判断。导出的是全部记录，包括样例和事件。测试前请清空样例。</p>
+</details></main></body></html>

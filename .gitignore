@@ -1,0 +1,15 @@
+build/
+*.jks
+*.keystore
+*.p12
+*.key
+.env
+.env.*
+*.log
+*.tmp
+local-data/
+deliver/*.zip
+wx-visible-*.csv
+wx-visible-*.json
+wx-*.jsonl
+probe-*.txt
